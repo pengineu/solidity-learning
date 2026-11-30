@@ -1,6 +1,7 @@
 import hre from "hardhat";
 import { expect } from "chai";
 import { MyToken } from "../typechain-types/";
+import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 import { DECIMALS, MINTING_AMOUNT } from "./constants";
 
 describe("My Token", () => {
@@ -34,8 +35,10 @@ describe("My Token", () => {
         });
     });
     describe("Mint", () => {
-        it("should return 1MT balance for signer 0", async () => {
-            expect(await myTokenC.balanceOf(signers[0].address)).equal(MINTING_AMOUNT*10n**DECIMALS);
+        it("should return initial supply + 1MT balance for signer 0", async () => {
+            const oneMt = hre.ethers.parseUnits("1", DECIMALS);
+            await myTokenC.mint(oneMt, signers[0].address);
+            expect(await myTokenC.balanceOf(signers[0].address)).equal(MINTING_AMOUNT*10n**DECIMALS + oneMt);
         });
 
         //TDD: Test Driven Development

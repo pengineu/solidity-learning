@@ -44,7 +44,7 @@ contract TinyBank is ManagedAccess {
         _;
     }
 
-    function setRewardPerBlock(uint256 _amount) external onlyAllConfirmed {     //assignment 3-1: onlyAllConfirmed modifier로 수정
+    function setRewardPerBlock(uint256 _amount) external onlyManager {     //assignment 3-1: onlyAllConfirmed modifier로 수정    -> 과제 롤백
         rewardPerBlock = _amount;
     }
 
@@ -63,5 +63,20 @@ contract TinyBank is ManagedAccess {
         totalStaked -= _amount;
 
         emit Withdraw(_amount, msg.sender);
+    }
+
+    function currentReward(address to) external view returns (uint256) {
+
+        if (staked[to] > 0) {
+
+            uint256 blocks = block.number - lastClaimedBlock[to];
+
+            return (blocks * rewardPerBlock * staked[to]) / totalStaked;
+
+        } else {
+
+            return 0;
+
+        }
     }
 }
